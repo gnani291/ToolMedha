@@ -1,7 +1,7 @@
 export const APP_NAME = 'ToolMedha';
 export const APP_SLUG = 'toolmedha';
 export const APP_TAGLINE = 'Get your files ready, right in your browser.';
-export const SITE_URL = 'https://toolmedha.gnanitadiparthi.workers.dev/'; // change when you add your own domain
+export const SITE_URL = 'https://toolmedha.in/';
 export const SOURCE_URL = 'https://github.com/gnani291/ToolMedha';
 
 // Support and contact. Shown in the top bar, sidebar, footer and on the Contact page.
