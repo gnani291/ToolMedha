@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; manifest-src 'self'">
+<meta name="description" content="Resize exam photos and signatures, shrink PDFs to a size limit, remove blank pages and read scanned pages in English, Telugu or Hindi. Your files never leave your device.">
+<meta name="theme-color" content="#4c2f91">
+<title>ToolMedha · Application Kit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i><i></i><canvas id="galaxy"></canvas></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="logo" href="../"><img src="../mark.svg" alt="" width="28" height="28"><span><strong>ToolMedha</strong> <small>Application Kit</small></span></a>
+  <nav class="tabs" role="tablist" aria-label="Kit sections">
+    <button role="tab" id="tab-kit" data-tab="kit" aria-controls="kit" aria-selected="true">Exam kit</button>
+    <button role="tab" id="tab-docs" data-tab="docs" aria-controls="docs" aria-selected="false">Documents</button>
+    <button role="tab" id="tab-photo" data-tab="photo" aria-controls="photo" aria-selected="false">Photo &amp; signature</button>
+  </nav>
+  <div class="top-end">
+    <span class="local"><i></i>Files stay on this device</span>
+    <div class="lang-menu" id="langmenu">
+      <button type="button" class="btn ghost lang-button" id="langbtn" aria-haspopup="listbox" aria-expanded="false"><span aria-hidden="true">अ/A</span> <b id="langname" data-no-i18n>English</b> <span class="caret" aria-hidden="true">▾</span></button>
+      <ul class="lang-list" id="langlist" role="listbox" aria-label="Language" hidden data-no-i18n></ul>
+    </div>
+    <button class="btn ghost" id="install" hidden>Install app</button>
+    <a class="btn ghost" href="../">All tools</a>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ EXAM KIT ============ -->
+<section id="kit" class="panel-view" role="tabpanel" aria-labelledby="tab-kit">
+  <div class="hero">
+    <h1>Get every upload ready for your application.</h1>
+    <p>Pick your exam. We'll list each file the form asks for, with the right size, and make each one for you.</p>
+  </div>
+  <div class="exam-grid" id="exams" role="radiogroup" aria-label="Exam"></div>
+  <div id="kitbody" class="kitbody" hidden>
+    <div class="kithead">
+      <div><h2 id="kittitle"></h2><p class="muted" id="kitfull"></p></div>
+      <div class="progress" aria-live="polite"><b id="kitcount"></b><span class="ring"><i id="kitring"></i></span></div>
+    </div>
+    <ol class="checklist" id="checklist"></ol>
+    <p class="caution"><strong>Check before you submit.</strong> <span id="cautiontext"></span></p>
+  </div>
+  <div class="shortcuts">
+    <button class="shortcut" data-go="photo"><b>Resize a photo or signature</b><span>Any size and KB limit, name and date stamp, clean paper background</span></button>
+    <button class="shortcut" data-go="docs"><b>Make a PDF fit a size limit</b><span>Combine PDFs and photos, remove blank pages, shrink to “under 200 KB”</span></button>
+    <button class="shortcut" data-go="docs" data-fmt="docx"><b>Scanned page to Word or Excel</b><span>Reads English, Telugu and Hindi</span></button>
+  </div>
+</section>
+
+<!-- ============ DOCUMENTS ============ -->
+<section id="docs" class="panel-view work" role="tabpanel" aria-labelledby="tab-docs" hidden>
+  <div class="desk" id="drop">
+    <ol class="steps" aria-label="Progress">
+      <li id="st1" class="on">Add files</li><li id="st2">Arrange pages</li><li id="st3">Save</li>
+    </ol>
+    <div class="target" id="doctarget" hidden></div>
+    <div class="empty" id="empty">
+      <div class="plus" aria-hidden="true">+</div>
+      <p class="big">Drop PDFs or photos of pages here</p>
+      <p class="muted">Mix them freely. They become one document, in the order you set.</p>
+      <label class="btn primary">Choose files<input id="files" type="file" accept="application/pdf,image/*" multiple hidden></label>
+      <label class="btn">Take a photo<input id="camera" type="file" accept="image/*" capture="environment" hidden></label>
+    </div>
+    <div id="tools" class="tools" hidden>
+      <label class="btn">+ Add more<input id="more" type="file" accept="application/pdf,image/*" multiple hidden></label>
+      <button class="btn" id="clear">Start over</button>
+      <span id="count" class="muted"></span>
+    </div>
+    <div class="blankbar" id="blankbar" role="alert" hidden>
+      <span id="blanktext"></span>
+      <button class="btn primary small" id="blankremove">Remove them</button>
+      <button class="btn small" id="blankkeep">Keep them</button>
+    </div>
+    <ol id="grid" class="grid" aria-label="Pages"></ol>
+  </div>
+
+  <aside class="slip" aria-label="Save options">
+    <fieldset class="seg"><legend>Save as</legend>
+      <label><input type="radio" name="fmt" value="pdf" checked><span>PDF</span></label>
+      <label><input type="radio" name="fmt" value="docx"><span>Word</span></label>
+      <label><input type="radio" name="fmt" value="xlsx"><span>Excel</span></label>
+      <label><input type="radio" name="fmt" value="txt"><span>Text</span></label>
+    </fieldset>
+
+    <div id="pdfopts">
+      <div class="two">
+        <label class="field">Size limit (KB)<input id="limit" type="number" min="10" inputmode="numeric" placeholder="No limit"></label>
+        <label class="field">Minimum (KB)<input id="minimum" type="number" min="0" inputmode="numeric" placeholder="None"></label>
+      </div>
+      <div class="chips" id="chips" aria-label="Common limits"></div>
+      <div class="savepreset"><input id="presetname" placeholder="Name this limit, e.g. Bank form" aria-label="Preset name" maxlength="30"><button class="btn small" id="savepreset">Save</button></div>
+      <fieldset class="checks"><legend>Extra steps</legend>
+        <label><input type="checkbox" id="gray"><span>Black and white <small>(smaller file)</small></span></label>
+        <label><input type="checkbox" id="numbers"> Add page numbers</label>
+        <label><input type="checkbox" id="a4"> Make every page A4</label>
+      </fieldset>
+    </div>
+
+    <fieldset id="ocropts" hidden><legend>Read scanned pages in</legend>
+      <label class="pill"><input type="checkbox" name="lang" value="eng" checked> English</label>
+      <label class="pill"><input type="checkbox" name="lang" value="tel"> తెలుగు Telugu</label>
+      <label class="pill"><input type="checkbox" name="lang" value="hin"> हिन्दी Hindi</label>
+      <p class="note">Pages with real text are copied exactly. Scans are read by OCR, so check names and numbers.</p>
+    </fieldset>
+
+    <label class="field">File name<input id="docname" value="document" maxlength="60" autocomplete="off"></label>
+
+    <button class="btn primary wide big-btn" id="make" disabled>Make my file</button>
+    <div class="meter" id="meter" hidden><i id="meterfill"></i></div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <div class="result" id="result" hidden>
+      <div class="gauge" id="gauge" hidden>
+        <div class="bar"><i id="fill"></i><b id="mark" title="Your limit"></b></div>
+        <p id="gaugetext"></p>
+      </div>
+      <a class="btn primary wide" id="download">Download</a>
+      <figure id="preview" hidden><img alt="First page of the finished file"><figcaption>Check that this is still easy to read.</figcaption></figure>
+    </div>
+  </aside>
+</section>
+
+<!-- ============ PHOTO & SIGNATURE ============ -->
+<section id="photo" class="panel-view work" role="tabpanel" aria-labelledby="tab-photo" hidden>
+  <div class="desk center" id="pdrop">
+    <div class="target" id="phototarget" hidden></div>
+    <div class="stage" id="stage" hidden>
+      <canvas id="pc" aria-label="Preview. Drag to move, scroll or pinch to zoom."></canvas>
+      <p class="hint">Drag to move · scroll or pinch to zoom</p>
+      <div class="stagebar">
+        <button class="btn small" id="prot" aria-label="Rotate 90 degrees">⟳ Rotate</button>
+        <button class="btn small" id="pfit">Fit whole image</button>
+        <button class="btn small" id="preset">Reset</button>
+        <label class="btn small">Change image<input id="pfile2" type="file" accept="image/*" hidden></label>
+      </div>
+    </div>
+    <div class="empty" id="pempty">
+      <div class="plus" aria-hidden="true">+</div>
+      <p class="big">Drop a photo, signature or thumb impression</p>
+      <p class="muted">A clear phone photo of the paper works well.</p>
+      <label class="btn primary">Choose image<input id="pfile" type="file" accept="image/*" hidden></label>
+      <label class="btn">Take a photo<input id="pcamera" type="file" accept="image/*" capture="environment" hidden></label>
+    </div>
+  </div>
+  <aside class="slip" aria-label="Photo settings">
+    <fieldset class="seg kinds" id="kinds"><legend>What is it?</legend></fieldset>
+    <div class="two">
+      <label class="field">Width (px)<input id="pw" type="number" value="200" min="20" max="4000" inputmode="numeric"></label>
+      <label class="field">Height (px)<input id="ph" type="number" value="230" min="20" max="4000" inputmode="numeric"></label>
+    </div>
+    <div class="two">
+      <label class="field">Minimum (KB)<input id="pmin" type="number" value="20" min="0" inputmode="numeric"></label>
+      <label class="field">Maximum (KB)<input id="pkb" type="number" value="50" min="1" inputmode="numeric"></label>
+    </div>
+    <label class="field range">Zoom<input id="pz" type="range" min="1" max="4" step=".01" value="1"></label>
+    <fieldset class="checks"><legend>Fix it up</legend>
+      <label><input type="checkbox" id="pclean"><span>Clean paper background <small>(white paper, darker ink)</small></span></label>
+      <label><input type="checkbox" id="pbright"> Brighten a dark photo</label>
+      <label><input type="checkbox" id="pstamp"> Print name and date at the bottom</label>
+    </fieldset>
+    <div id="stampfields" class="two" hidden>
+      <label class="field">Name<input id="sname" maxlength="40" autocomplete="name"></label>
+      <label class="field">Photo date<input id="sdate" type="date"></label>
+    </div>
+    <label class="field">File name<input id="pname" value="photo" maxlength="60" autocomplete="off"></label>
+    <button class="btn primary wide big-btn" id="pmake" disabled>Make my image</button>
+    <p id="pstatus" class="status" role="status" aria-live="polite"></p>
+    <div class="result" id="presult" hidden>
+      <div class="check" id="pcheck"></div>
+      <a class="btn primary wide" id="pdownload">Download</a>
+      <button class="btn wide" id="pnext" hidden>Next upload →</button>
+    </div>
+  </aside>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-support"><div><b>Find this helpful?</b> <span>Every rupee helps me build bigger and better, and keep it free for everyone.</span></div><a class="btn support" href="../contact/">♥ <span>Support me</span></a></div>
+  <nav><a href="../contact/">Contact</a> · <a href="mailto:gnanitadiparthi@gmail.com?subject=ToolMedha">gnanitadiparthi@gmail.com</a> · <a href="https://www.linkedin.com/in/gnaneswar-tadiparthi-75a2b2328/" target="_blank" rel="noreferrer">LinkedIn</a> · <a href="../privacy/">Privacy</a></nav>
+  <p class="foot-note">Not affiliated with any exam body or government agency. Always follow the official notification.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span></span><button class="link" hidden>Undo</button></div>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/tesseract.min.js" defer></script>
+<script src="vendor/docx.js" defer></script>
+<script src="vendor/write-excel-file.min.js" defer></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
