@@ -10,7 +10,7 @@ const preview = process.env.VERCEL_ENV === 'preview';
 const urlFor = path => new URL(path.slice(1), site).href;
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const describe = value => /[.!?]$/.test(value) ? value : value + '.';
-const card = urlFor('/share-card.png');
+const card = urlFor('/share-card.jpg');
 const home = {
   path: '/',
   name: APP_NAME,
@@ -74,6 +74,7 @@ function pageHtml(page) {
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, prefix) => prefix + escape(description))
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, prefix) => prefix + escape(title))
     .replace(/(<meta property="og:image" content=")[^"]*/, (_, prefix) => prefix + escape(card))
+    .replace(/(<meta name="twitter:image" content=")[^"]*/, (_, prefix) => prefix + escape(card))
     .replace('</head>', () => '  ' + tags.join('\n    ') + '\n  </head>')
     .replace('<div id="root"></div>', () => '<div id="root">' + fallback + '</div>');
 }
